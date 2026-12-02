@@ -1,0 +1,75 @@
+---
+// Page shell: <head>, small header on inner pages, About · Help footer.
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import CrateButton from '../components/CrateButton.astro';
+import { SITE_NAME, SITE_TAGLINE, MAIN_NAV, FOOTER_NAV } from '../consts';
+import logo from '../../images/hollowandstill-logo-white.png';
+
+interface Props {
+  title: string;
+  description?: string;
+  home?: boolean;
+}
+const { title, description = SITE_TAGLINE, home = false } = Astro.props;
+const pageTitle = home ? SITE_NAME : `${title} | ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" />
+  </head>
+  <body>
+    {!home && (
+      <header class="site-header">
+        <a class="site-header__logo" href="/" aria-label={`${SITE_NAME} home`}>
+          <Image src={logo} alt="" width={160} />
+        </a>
+        <nav class="site-header__nav" aria-label="Main">
+          {MAIN_NAV.map((item) => <CrateButton href={item.href} label={item.label} size="sm" />)}
+        </nav>
+      </header>
+    )}
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <nav aria-label="Footer">
+        {FOOTER_NAV.map((item, i) => (
+          <>
+            {i > 0 && <span aria-hidden="true"> · </span>}
+            <a href={item.href}>{item.label}</a>
+          </>
+        ))}
+      </nav>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid #e6e2d6;
+  }
+  .site-header__logo { display: block; line-height: 0; }
+  .site-header__logo img { width: 120px; height: auto; }
+  .site-header__nav { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .site-footer {
+    padding: 1.25rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .site-footer a { color: var(--ink-soft); }
+</style>

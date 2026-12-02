@@ -51,3 +51,43 @@ test('no requests to Google Fonts', () => {
     assert.ok(!readFileSync(join(DIST, f), 'utf8').includes('fonts.googleapis.com'), f);
   }
 });
+
+// ---- Task 3: home page ----
+
+test('home links to all four sections in order', () => {
+  const html = page('/');
+  const at = ['/stories/', '/history/', '/still/', '/store/'].map((h) => html.indexOf(`href="${h}"`));
+  at.forEach((i, n) => assert.ok(i >= 0, `missing link #${n + 1}`));
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'links out of order');
+});
+
+test('home footer links About and Help', () => {
+  const html = page('/');
+  assert.ok(html.includes('href="/about/"'));
+  assert.ok(html.includes('href="/help/"'));
+});
+
+test('home logo has alt text', () => {
+  assert.ok(page('/').includes('alt="Hollow &amp; Still, Wilkes County, NC"'));
+});
+
+test('home has nothing else', () => {
+  const main = page('/').match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
+  assert.ok(!/<h2[\s>]/.test(main), 'no h2');
+  assert.ok(!/<p[\s>]/.test(main), 'no paragraphs');
+});
+
+test('logo ships optimized', () => {
+  const dir = join(DIST, '_astro');
+  const sizes = readdirSync(dir)
+    .filter((f) => f.startsWith('hollowandstill-logo-white'))
+    .map((f) => statSync(join(dir, f)).size);
+  assert.ok(sizes.length > 0, 'no optimized logo found');
+  assert.ok(Math.max(...sizes) < 150000, `largest logo is ${Math.max(...sizes)} bytes`);
+});
+
+test('phones get a 2x2 grid', () => {
+  const css = allCss().replace(/\s+/g, '');
+  assert.match(css, /@media\((max-width:|width<=?)/, 'no max-width media query');
+  assert.ok(css.includes('grid-template-columns:repeat(2'), 'no 2-column grid');
+});

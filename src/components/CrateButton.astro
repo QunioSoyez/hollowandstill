@@ -1,0 +1,10 @@
+---
+// Stylized crate-sign nav button.
+interface Props {
+  href: string;
+  label: string;
+  size?: 'lg' | 'sm';
+}
+const { href, label, size = 'lg' } = Astro.props;
+---
+<a class={`crate-btn crate-btn--${size}`} href={href}>{label}</a>
