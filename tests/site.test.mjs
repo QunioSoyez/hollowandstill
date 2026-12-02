@@ -88,16 +88,19 @@ test('logo ships optimized', () => {
 
 test('phones get a 2x2 grid', () => {
   const css = allCss().replace(/\s+/g, '');
-  assert.match(css, /@media\((max-width:|width<=?)/, 'no max-width media query');
-  assert.ok(css.includes('grid-template-columns:repeat(2'), 'no 2-column grid');
+  // the 2-column rule must live inside the phone media query, not just anywhere
+  const m = css.match(/@media\((?:max-width:640px|width<=640px)\)\{((?:[^{}]*\{[^{}]*\})*)\}/);
+  assert.ok(m, 'no 640px phone media query');
+  assert.ok(/\.home(\[[^\]]*\])?\{[^}]*grid-template-columns:repeat\(2/.test(m[1]), 'phone query does not set a 2-column grid on .home');
 });
 
 // ---- Task 4: coming-soon pages + 404 ----
 
 test('every home link lands on a real page', () => {
-  for (const href of ['/stories/', '/history/', '/still/', '/store/']) {
-    assert.doesNotThrow(() => page(href), `missing page ${href}`);
-  }
+  const nav = page('/').match(/<nav[^>]*aria-label="Main"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  const hrefs = [...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(hrefs.length, 4, 'expected four menu links');
+  for (const href of hrefs) assert.doesNotThrow(() => page(href), `missing page ${href}`);
 });
 
 test('store says coming soon', () => {
@@ -117,4 +120,27 @@ test('help shows the contact email', () => {
 
 test('about page exists', () => {
   assert.ok(page('/about/').includes('<h1>About</h1>'));
+});
+
+// ---- Final review fixes ----
+
+test('button focus ring is ink, not the decorative gold', () => {
+  const css = allCss().replace(/\s+/g, '');
+  const rule = css.match(/\.crate-btn:focus-visible\{([^}]*)\}/);
+  assert.ok(rule, 'no focus rule');
+  assert.ok(!/gold|#b69b47/.test(rule[1]), 'focus ring uses gold');
+  assert.ok(/--ink|#40403e/.test(rule[1]), 'focus ring is not ink');
+});
+
+test('home page does not scroll on desktop', () => {
+  const css = allCss().replace(/\s+/g, '');
+  assert.ok(!css.includes('calc(100vh-4rem)'), 'home still sized with calc(100vh - 4rem)');
+  assert.ok(/main(\[[^\]]*\])?\{[^}]*display:flex/.test(css), 'main is not a flex container');
+});
+
+test('inner header logo is sharp on phones and loads eagerly', () => {
+  const header = page('/history/').match(/<header[\s\S]*?<\/header>/)[0];
+  const img = header.match(/<img[^>]*>/)[0];
+  assert.match(img, /srcset="[^"]*2x/, 'no 2x density');
+  assert.ok(!/loading="lazy"/.test(img), 'header logo is lazy-loaded');
 });

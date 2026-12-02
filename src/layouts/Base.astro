@@ -29,7 +29,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {!home && (
       <header class="site-header">
         <a class="site-header__logo" href="/" aria-label={`${SITE_NAME} home`}>
-          <Image src={logo} alt="" width={160} />
+          <Image src={logo} alt="" width={120} densities={[1, 2, 3]} loading="eager" />
         </a>
         <nav class="site-header__nav" aria-label="Main">
           {MAIN_NAV.map((item) => <CrateButton href={item.href} label={item.label} size="sm" />)}
