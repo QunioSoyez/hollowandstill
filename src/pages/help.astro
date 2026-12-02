@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { CONTACT_EMAIL } from '../consts';
+---
+<Base title="Help" description="Contact, store questions and image credits.">
+  <article class="prose">
+    <h1>Help</h1>
+
+    <h2>Contact</h2>
+    <p>Questions or comments? Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+
+    <h2>Store</h2>
+    <p>Shipping and returns details will be posted here when the store opens.</p>
+
+    <h2>Image credits</h2>
+    <p>Credits for historical images are listed with each image.</p>
+  </article>
+</Base>

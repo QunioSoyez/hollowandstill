@@ -108,3 +108,13 @@ test('404 page exists', () => {
   const html = readFileSync(join(DIST, '404.html'), 'utf8');
   assert.ok(html.includes('Lost in the holler'));
 });
+
+// ---- Task 5: about + help ----
+
+test('help shows the contact email', () => {
+  assert.ok(page('/help/').includes('mailto:help@hollowandstill.store'));
+});
+
+test('about page exists', () => {
+  assert.ok(page('/about/').includes('<h1>About</h1>'));
+});
