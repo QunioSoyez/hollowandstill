@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@fontsource/lora": "^5.0.0",
-    "@fontsource/stardos-stencil": "^5.0.0",
+    "@fontsource/rye": "^5.0.0",
     "astro": "^7.4.13"
   },
   "devDependencies": {

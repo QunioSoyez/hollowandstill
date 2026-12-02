@@ -1,7 +1,71 @@
 ---
-// Temporary page (Task 2). Replaced by the real home page in Task 3.
+// Home: big logo, four crate-sign buttons around it, About · Help in the footer. Nothing else.
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import CrateButton from '../components/CrateButton.astro';
+import { MAIN_NAV, SITE_NAME } from '../consts';
+import logo from '../../images/hollowandstill-logo-white.png';
+
+// Grid slot for each button, matched by position in MAIN_NAV (Stories, History, The Still, Store).
+const slots = ['a', 'b', 'c', 'd'];
 ---
-<Base title="Home" home>
-  <h1>Hollow &amp; Still</h1>
+<Base title={SITE_NAME} home>
+  <div class="home">
+    <h1 class="home__logo">
+      <Image
+        src={logo}
+        alt="Hollow & Still, Wilkes County, NC"
+        widths={[320, 480, 640, 742]}
+        sizes="(max-width: 640px) 100vw, min(60vmin, 640px)"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </h1>
+    <nav class="home__nav" aria-label="Main">
+      {MAIN_NAV.map((item, i) => (
+        <div class={`home__slot home__slot--${slots[i]}`}>
+          <CrateButton href={item.href} label={item.label} size="lg" />
+        </div>
+      ))}
+    </nav>
+  </div>
 </Base>
+
+<style>
+  .home {
+    min-height: calc(100vh - 4rem);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      'a b'
+      'logo logo'
+      'c d';
+    align-content: center;
+    gap: 1.25rem 2.5rem;
+    padding: 1.5rem 1rem 0;
+  }
+  .home__nav { display: contents; }
+  .home__logo { grid-area: logo; margin: 0; text-align: center; line-height: 0; }
+  .home__logo img { width: min(60vmin, 640px); height: auto; }
+  .home__slot--a { grid-area: a; justify-self: end; }
+  .home__slot--b { grid-area: b; justify-self: start; }
+  .home__slot--c { grid-area: c; justify-self: end; }
+  .home__slot--d { grid-area: d; justify-self: start; }
+
+  /* Phones: logo on top, buttons in a 2x2 grid underneath */
+  @media (max-width: 640px) {
+    .home {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'logo logo'
+        'a b'
+        'c d';
+      gap: 0.9rem;
+      align-content: start;
+      padding-top: 1rem;
+    }
+    .home__logo img { width: 100%; }
+    .home__slot { justify-self: stretch; }
+    .home__slot :global(.crate-btn) { width: 100%; min-width: 0; font-size: 1rem; padding: 0.8rem 0.5rem; letter-spacing: 0.08em; }
+  }
+</style>

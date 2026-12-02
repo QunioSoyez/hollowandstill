@@ -91,3 +91,20 @@ test('phones get a 2x2 grid', () => {
   assert.match(css, /@media\((max-width:|width<=?)/, 'no max-width media query');
   assert.ok(css.includes('grid-template-columns:repeat(2'), 'no 2-column grid');
 });
+
+// ---- Task 4: coming-soon pages + 404 ----
+
+test('every home link lands on a real page', () => {
+  for (const href of ['/stories/', '/history/', '/still/', '/store/']) {
+    assert.doesNotThrow(() => page(href), `missing page ${href}`);
+  }
+});
+
+test('store says coming soon', () => {
+  assert.ok(page('/store/').includes('The store is coming soon.'));
+});
+
+test('404 page exists', () => {
+  const html = readFileSync(join(DIST, '404.html'), 'utf8');
+  assert.ok(html.includes('Lost in the holler'));
+});
