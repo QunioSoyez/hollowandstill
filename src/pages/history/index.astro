@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { getEras, eraSlug } from '../../lib/history';
+
+const eras = await getEras();
+---
+<Base title="History" description="The real history of moonshine in Wilkes County, NC, from the first stills to the speedway.">
+  <section class="history">
+    <h1>History</h1>
+    <p class="history__intro">
+      Wilkes County was once called the moonshine capital of the world. These pages follow that story from
+      the settlers' first stills to the revenuers, the runners, the speedway and the legal distilleries of today.
+    </p>
+    {eras.length === 0 ? (
+      <p class="history__empty">More history coming soon.</p>
+    ) : (
+      <ul class="history__list">
+        {eras.map((era) => (
+          <li class="card">
+            <a class="card__link" href={`/history/${eraSlug(era)}/`}>
+              {era.data.cover && (
+                <Image
+                  src={era.data.cover}
+                  alt={era.data.coverAlt ?? ''}
+                  widths={[480, 720, 960]}
+                  sizes="(max-width: 700px) 100vw, 480px"
+                  class="card__img"
+                />
+              )}
+              <span class="card__body">
+                {era.data.draft && <span class="draft-tag">Draft</span>}
+                <span class="card__years">{era.data.years}</span>
+                <span class="card__title">{era.data.title}</span>
+                <span class="card__summary">{era.data.summary}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
+
+<style>
+  .history { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  .history h1 { text-align: center; font-size: clamp(2rem, 6vw, 2.75rem); margin: 0.5rem 0 0.25rem; }
+  .history__intro { max-width: var(--measure); margin: 0 auto 2rem; text-align: center; color: var(--ink-soft); }
+  .history__empty { text-align: center; font-style: italic; color: var(--ink-soft); }
+  .history__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.75rem;
+  }
+  /* same framed card as /stories/ */
+  .card { border: 2px solid var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--gold); }
+  .card__link { display: flex; flex-direction: column; height: 100%; padding: 0.6rem; text-decoration: none; color: var(--ink); }
+  .card__img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-bottom: 1px solid #e6e2d6; }
+  .card__body { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 0.5rem 0.6rem; }
+  .card__years { font-size: 0.9rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+  .card__title { font-family: var(--font-sign); font-size: 1.4rem; letter-spacing: 0.04em; line-height: 1.2; }
+  .card__summary { color: var(--ink-soft); font-size: 1rem; }
+  .card__link:hover .card__title { color: var(--gold-dark); }
+  .card__link:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+  .draft-tag {
+    align-self: flex-start;
+    padding: 0.1rem 0.5rem;
+    border: 1px dashed var(--ink);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+</style>

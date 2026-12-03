@@ -1,0 +1,95 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CrateButton from '../../components/CrateButton.astro';
+import { getEras, eraSlug, type Era } from '../../lib/history';
+
+export async function getStaticPaths() {
+  const eras = await getEras();
+  return eras.map((era, i) => ({
+    params: { slug: eraSlug(era) },
+    // neighbors in time order; no wrap-around (history has a start and an end)
+    props: { era, prev: eras[i - 1], next: eras[i + 1] },
+  }));
+}
+
+interface Props {
+  era: Era;
+  prev?: Era;
+  next?: Era;
+}
+const { era, prev, next } = Astro.props;
+const { title, years, summary, cover, coverAlt, coverCredit, sources, draft } = era.data;
+const { Content } = await render(era);
+const accessed = (d: Date) =>
+  d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+<Base title={title} description={summary}>
+  <article class="prose history-era">
+    {draft && <p class="history__draft">Draft: not on the live site</p>}
+    <header class="history__header">
+      <h1>{title}</h1>
+      <p class="history__years">{years}</p>
+    </header>
+    {cover && (
+      <figure class="history__cover">
+        <Image src={cover} alt={coverAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 760px) 100vw, 720px" />
+        <figcaption class="history__credit">Image: {coverCredit?.replace(/^Image:\s*/, '')}</figcaption>
+      </figure>
+    )}
+    <Content />
+    <h2 id="sources">Sources</h2>
+    <ol class="history__sources">
+      {sources.map((s) => (
+        <li>
+          <a href={s.url}>{s.title}</a>{s.publisher && <>. {s.publisher}</>}. Accessed {accessed(s.accessed)}.
+        </li>
+      ))}
+    </ol>
+  </article>
+  <nav class="history__nav" aria-label="More history">
+    <p class="history__neighbors">
+      {prev && <a class="history__prev" href={`/history/${eraSlug(prev)}/`}>← {prev.data.title}</a>}
+      {next && <a class="history__next" href={`/history/${eraSlug(next)}/`}>{next.data.title} →</a>}
+    </p>
+    <CrateButton href="/history/" label="All history" size="sm" />
+  </nav>
+</Base>
+
+<style>
+  .history__header { text-align: center; margin: 1rem 0 1.5rem; }
+  .history__header h1 { font-size: clamp(2rem, 6vw, 2.75rem); margin: 0 0 0.5rem; }
+  .history__years { margin: 0; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+  .history__draft {
+    margin: 0 0 1rem;
+    padding: 0.4rem 0.75rem;
+    border: 1px dashed var(--ink);
+    text-align: center;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .history__cover { margin: 0 0 2rem; }
+  .history__cover img { display: block; width: 100%; height: auto; }
+  /* credit lines: under the cover, and the italic line after each inline image */
+  .history__credit,
+  .history-era :global(p:has(> img) + p) {
+    margin: 0.4rem 0 1.5rem;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+  .history-era :global(h2) { font-size: 1.5rem; margin: 2.5rem 0 1rem; }
+  .history-era :global(img) { display: block; width: 100%; height: auto; margin: 1rem 0 0; }
+  .history__sources { font-size: 0.95rem; padding-left: 1.5rem; }
+  .history__sources li { margin: 0 0 0.5rem; }
+  .history__nav {
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding: 0 1.25rem 3rem;
+    text-align: center;
+  }
+  .history__neighbors { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 1.25rem; }
+  .history__next { margin-left: auto; }
+</style>

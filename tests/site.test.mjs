@@ -1,7 +1,7 @@
 // Checks run against the built site in dist/ (npm test builds first).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -188,4 +188,108 @@ test('coon hunt keeps its section headings', () => {
 test('scene art ships optimized (no multi-MB originals)', () => {
   const big = walk().filter((f) => /\.(png|jpe?g|webp|avif)$/i.test(f) && statSync(join(DIST, f)).size > 400000);
   assert.deepEqual(big, [], 'images over 400 KB in dist');
+});
+
+// ---- Round 3: history ----
+
+const HISTORY_SRC = new URL('../src/content/history/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+
+/** Every era folder in src/content/history, read straight from its frontmatter. */
+export function eraSources() {
+  if (!existsSync(HISTORY_SRC)) return [];
+  return readdirSync(HISTORY_SRC)
+    .filter((slug) => existsSync(join(HISTORY_SRC, slug, 'index.md')))
+    .map((slug) => {
+      const fm = readFileSync(join(HISTORY_SRC, slug, 'index.md'), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+      const field = (k) => fm.match(new RegExp(`^${k}:\\s*(.+)$`, 'm'))?.[1].trim().replace(/^["']|["']$/g, '');
+      return { slug, title: field('title'), order: Number(field('order')), draft: field('draft') === 'true' };
+    });
+}
+
+/** Published eras (draft: false or no draft line), earliest first. */
+export const PUBLISHED_ERAS = eraSources()
+  .filter((e) => !e.draft)
+  .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+
+test('history: every era has a source folder with index.md', () => {
+  assert.ok(eraSources().length >= 1, 'no era folders in src/content/history');
+});
+
+test('history: no draft era is built', () => {
+  for (const era of eraSources().filter((e) => e.draft)) {
+    assert.ok(!existsSync(join(DIST, 'history', era.slug, 'index.html')), `draft era ${era.slug} is in dist`);
+  }
+});
+
+test('history: landing no longer says "check back soon"', () => {
+  assert.ok(!page('/history/').includes('Check back soon'), 'history still shows the coming-soon page');
+});
+
+test('history: landing has an intro', () => {
+  const html = page('/history/');
+  assert.match(html, /<h1[^>]*>History<\/h1>/);
+  assert.ok(html.includes('history__intro'), 'no intro');
+});
+
+test('history: empty state when nothing is published', () => {
+  if (PUBLISHED_ERAS.length > 0) return;
+  const html = page('/history/');
+  assert.ok(html.includes('More history coming soon'), 'no empty-state line');
+  assert.ok(!/<ul class="history__list/.test(html), 'empty grid rendered');
+});
+
+test('history: published eras listed as cards in order', () => {
+  if (PUBLISHED_ERAS.length === 0) return;
+  const html = page('/history/');
+  const at = PUBLISHED_ERAS.map((e) => html.indexOf(`href="/history/${e.slug}/"`));
+  at.forEach((i, n) => assert.ok(i >= 0, `missing card for ${PUBLISHED_ERAS[n].slug}`));
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'cards out of order');
+  const list = html.match(/<ul class="history__list[\s\S]*?<\/ul>/)[0];
+  const imgs = list.match(/<img[^>]*>/g) ?? [];
+  assert.equal(imgs.length, PUBLISHED_ERAS.length, 'one image per card');
+  for (const img of imgs) assert.match(img, /alt="[^"]{10,}"/, 'card image needs alt text');
+});
+
+/** The <article> of a built era page. */
+function eraArticle(slug) {
+  return page(`/history/${slug}/`).match(/<article[^>]*>([\s\S]*?)<\/article>/)[1];
+}
+
+test('history: era page has title, years and cover credit', () => {
+  for (const era of PUBLISHED_ERAS) {
+    const main = eraArticle(era.slug);
+    assert.match(main, /<h1[^>]*>[^<]+<\/h1>/, `${era.slug}: no h1`);
+    assert.ok(main.includes('history__years'), `${era.slug}: no years`);
+    assert.ok(main.includes('history__credit'), `${era.slug}: no cover credit`);
+  }
+});
+
+test('history: era page lists its sources', () => {
+  for (const era of PUBLISHED_ERAS) {
+    const sources = eraArticle(era.slug).match(/<h2 id="sources"[^>]*>Sources<\/h2>([\s\S]*)$/);
+    assert.ok(sources, `${era.slug}: no Sources heading`);
+    assert.match(sources[1], /<a href="http/, `${era.slug}: no source links`);
+  }
+});
+
+test('history: every inline image has a credit', () => {
+  for (const era of PUBLISHED_ERAS) {
+    // each Markdown image (<p><img></p>) must be followed by a paragraph that starts with *Image: ...*
+    const main = eraArticle(era.slug);
+    const inline = [...main.matchAll(/<p[^>]*>\s*<img[^>]*>\s*<\/p>\s*(<p[^>]*>\s*<em[^>]*>\s*Image:)?/g)];
+    inline.forEach((m, n) => assert.ok(m[1], `${era.slug}: inline image #${n + 1} has no "*Image: ...*" credit right after it`));
+  }
+});
+
+test('history: previous/next do not wrap', () => {
+  PUBLISHED_ERAS.forEach((era, i) => {
+    const html = page(`/history/${era.slug}/`);
+    const prev = PUBLISHED_ERAS[i - 1];
+    const next = PUBLISHED_ERAS[i + 1];
+    if (prev) assert.match(html, new RegExp(`class="history__prev"[^>]*href="/history/${prev.slug}/"|href="/history/${prev.slug}/"[^>]*class="history__prev"`), `${era.slug}: wrong previous link`);
+    else assert.ok(!/class="history__prev"/.test(html), `${era.slug}: first era has a previous link`);
+    if (next) assert.match(html, new RegExp(`class="history__next"[^>]*href="/history/${next.slug}/"|href="/history/${next.slug}/"[^>]*class="history__next"`), `${era.slug}: wrong next link`);
+    else assert.ok(!/class="history__next"/.test(html), `${era.slug}: last era has a next link`);
+    assert.ok(html.includes('href="/history/"'), `${era.slug}: no link back to all history`);
+  });
 });
