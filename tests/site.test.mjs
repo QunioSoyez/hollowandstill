@@ -362,3 +362,11 @@ test('still: no draft tag on the live page', () => {
   if (!STILL_LIVE) return;
   assert.ok(!/class="draft-tag/.test(page('/still/')), 'draft tag on the live page');
 });
+
+test('still: a short explainer paragraph comes before the drawing', () => {
+  if (!STILL_LIVE) return;
+  const html = page('/still/');
+  const lead = html.search(/<p class="still__lead/);
+  assert.ok(lead >= 0, 'no explainer paragraph');
+  assert.ok(lead < html.indexOf('class="still__svg'), 'explainer must come before the drawing');
+});

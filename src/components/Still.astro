@@ -23,6 +23,13 @@ const accessed = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', m
 ---
 <section class="still" data-still>
   <h1>The Still</h1>
+  <p class="still__lead">
+    A still is the homemade rig that turned a fermented mash of corn, sugar and water into whiskey. In the hollows
+    of Wilkes County, stills were built by hand from copper, wood and creek rock, and tucked away near running water
+    where the law was less likely to look. The idea behind them is old and simple: heat the mash until the alcohol
+    rises off as vapor, then cool that vapor back into liquid. Every part below had its own job on that trip from
+    the furnace to the jar.
+  </p>
   <div class="still__layout">
     <div class="still__art">
       <StillDrawing />
@@ -136,6 +143,7 @@ const accessed = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', m
 <style>
   .still { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
   .still h1 { text-align: center; font-size: clamp(2rem, 6vw, 2.75rem); margin: 0.5rem 0 1.25rem; }
+  .still__lead { max-width: var(--measure); margin: 0 auto 2rem; }
 
   .still__layout {
     display: grid;
