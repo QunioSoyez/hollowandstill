@@ -1,0 +1,133 @@
+---
+// The holler still drawing. Hand-drawn SVG in the logo's ink line style.
+// Parts are <g id="part-<id>"> in vapor order (same ids as src/lib/still.ts and the card folders).
+// Each part: a .still__hit shape (invisible, makes the whole area tappable) + .still__ink line work.
+// Pipes are their own paths (pipe-*) so a later "Run it" animation can trace them.
+// The flake stand's hit and fill shapes have a hole (evenodd) over the cutaway so the worm shows and can be tapped.
+---
+<svg class="still__svg" viewBox="20 120 960 400" role="group" aria-label="Old-time holler still" xmlns="http://www.w3.org/2000/svg">
+  <!-- ground -->
+  <g class="still__ground" aria-hidden="true">
+    <path d="M20 500 L980 500" />
+    <path d="M30 500 l6 -12 M40 500 l-2 -10 M395 500 l5 -11 M405 500 l-3 -9 M610 500 l4 -12 M620 500 l-2 -8 M905 500 l6 -12 M916 500 l-3 -10 M960 500 l4 -9" />
+  </g>
+
+  <g id="part-furnace" class="still__part" data-part="furnace" role="button" tabindex="0" aria-label="Furnace" aria-pressed="false">
+    <path class="still__hit" d="M54 333 L366 333 L370 502 L50 502 Z" />
+    <g class="still__ink">
+      <path class="still__fill" d="M58 335 L362 335 L366 500 L54 500 Z" />
+      <path d="M57 347 L363 347" />
+      <path d="M66.3 352.8 L102.9 352.2 L110.4 362.8 L105.1 375.7 L67.7 375.8 L60 364.6 L66.3 352.8 Z" />
+      <path d="M119.2 350.6 L172.9 354.2 L178.6 364.5 L174.6 375.7 L122.9 376.9 L113.3 363.1 L119.2 350.6 Z" />
+      <path d="M189.8 350.4 L225.3 352.7 L230.2 365.2 L222.7 375.8 L186.7 378.9 L181.9 364.1 L189.8 350.4 Z" />
+      <path d="M240.6 351 L286.7 353 L290 365.4 L285.4 379.9 L242 376.9 L237.3 363.1 L240.6 351 Z" />
+      <path d="M302.5 350.3 L340.9 349.7 L347.8 366.3 L341.3 379.9 L300.3 379 L295.7 365.4 L302.5 350.3 Z" />
+      <path d="M70.2 383.9 L102.3 381.8 L108.5 397.7 L104 411.6 L66.9 409.4 L62.8 394.6 L70.2 383.9 Z" />
+      <path d="M115.9 382.1 L156.2 385.3 L162.6 395.7 L157.9 411.9 L115.4 409.7 L111.8 398.9 L115.9 382.1 Z" />
+      <path d="M176.3 382.9 L225 383.3 L233.3 399.3 L223.6 408.4 L173.1 408.7 L168.4 397.4 L176.3 382.9 Z" />
+      <path d="M238.9 383.6 L276.1 384.3 L285 398 L276.8 410.6 L242.3 407.8 L237.4 398.4 L238.9 383.6 Z" />
+      <path d="M294.2 383.5 L344.7 382 L351.9 394.8 L343.1 408.5 L291.1 409.2 L284.5 394.5 L294.2 383.5 Z" />
+      <path d="M67.3 413.6 L100.7 416.6 L103.1 427.8 L98.1 441.3 L66.1 443.7 L64.5 428.8 L67.3 413.6 Z" />
+      <path d="M320.9 414.3 L349.6 418.3 L358.1 427.2 L352.2 439.6 L319.4 444.4 L315.1 430 L320.9 414.3 Z" />
+      <path d="M67.3 446.3 L86.7 448.2 L92.7 460.1 L83.9 475.6 L70.4 475.8 L63.5 462.6 L67.3 446.3 Z" />
+      <path d="M99.9 448.1 L149.3 445.6 L153.7 459.9 L148.8 475 L103.6 473.7 L97.5 463.4 L99.9 448.1 Z" />
+      <path d="M289.6 446.5 L323.7 448.6 L333.2 462.7 L325 474.8 L292.5 471.9 L285.8 463 L289.6 446.5 Z" />
+      <path d="M342.4 447.9 L350.4 449.4 L357.2 462.5 L354.4 473.5 L340.7 476.2 L336.3 459.4 L342.4 447.9 Z" />
+      <path d="M66.3 482 L101.1 478.2 L107.2 490.4 L100.3 495.3 L68.2 494.2 L59.6 490.4 L66.3 482 Z" />
+      <path d="M308.5 481.6 L345.3 478.8 L351.7 486.7 L347.2 494.8 L306.2 494.2 L302.7 487.3 L308.5 481.6 Z" />
+      <!-- firebox mouth -->
+      <path class="still__fill" d="M168 500 L168 458 Q210 420 252 458 L252 500" />
+      <path class="still__dark" d="M176 500 L176 461 Q210 430 244 461 L244 500 Z" />
+      <path class="still__flame" d="M192 498 Q186 480 198 466 Q196 482 206 486 Q204 468 214 456 Q218 476 224 482 Q230 472 230 464 Q240 482 230 498" />
+    </g>
+  </g>
+
+  <g id="part-pot" class="still__part" data-part="pot" role="button" tabindex="0" aria-label="Pot" aria-pressed="false">
+    <path class="still__hit" d="M92 337 L92 262 Q100 236 140 234 L280 234 Q320 236 328 262 L328 337 Z" />
+    <g class="still__ink">
+      <path class="still__fill" d="M98 335 L98 266 Q104 242 140 240 L280 240 Q316 242 322 266 L322 335 Z" />
+      <path d="M98 268 Q210 280 322 268" />
+      <path d="M98 310 Q210 322 322 310" />
+      <path d="M116 280 l0 0 M140 283 l0 0 M164 285 l0 0 M188 286 l0 0 M232 286 l0 0 M256 285 l0 0 M280 283 l0 0 M304 280 l0 0" class="still__rivets" />
+    </g>
+  </g>
+
+  <g id="part-cap" class="still__part" data-part="cap" role="button" tabindex="0" aria-label="Cap" aria-pressed="false">
+    <path class="still__hit" d="M170 242 L158 140 L262 140 L250 242 Z" />
+    <g class="still__ink">
+      <path class="still__fill" d="M178 240 L166 150 L254 150 L242 240 Z" />
+      <path class="still__fill" d="M160 150 L160 140 L260 140 L260 150 Z" />
+      <path d="M174 210 L246 210" />
+      <path d="M170 180 L250 180" />
+      <path d="M210 150 L210 240" class="still__seam" />
+      <!-- collar where the cap sits on the pot -->
+      <path class="still__fill" d="M172 240 L172 232 L248 232 L248 240" />
+    </g>
+  </g>
+
+  <g id="part-cap-arm" class="still__part" data-part="cap-arm" role="button" tabindex="0" aria-label="Cap arm" aria-pressed="false">
+    <path class="still__hit still__hit--line" d="M252 166 L470 208 Q500 214 500 244 L500 300" />
+    <g class="still__ink">
+      <path id="pipe-cap-arm" class="still__pipe" d="M252 166 L470 208 Q500 214 500 244 L500 300" />
+      <path class="still__pipe-core" d="M252 166 L470 208 Q500 214 500 244 L500 300" />
+      <path d="M352 178 L348 198 M362 180 L358 200" />
+    </g>
+  </g>
+
+  <g id="part-thump-keg" class="still__part" data-part="thump-keg" role="button" tabindex="0" aria-label="Thump keg" aria-pressed="false">
+    <path class="still__hit" d="M450 290 Q434 400 450 502 L590 502 Q606 400 590 290 Z" />
+    <path class="still__hit still__hit--line" d="M560 300 L560 262 Q560 250 572 250 L705 250 Q717 250 717 262 L717 300" />
+    <g class="still__ink">
+      <path id="pipe-keg-to-stand" class="still__pipe" d="M560 300 L560 262 Q560 250 572 250 L705 250 Q717 250 717 262 L717 300" />
+      <path class="still__pipe-core" d="M560 300 L560 262 Q560 250 572 250 L705 250 Q717 250 717 262 L717 300" />
+      <path class="still__fill" d="M455 300 Q440 400 455 500 L585 500 Q600 400 585 300 Z" />
+      <ellipse class="still__fill" cx="520" cy="300" rx="65" ry="9" />
+      <path d="M452 330 Q520 342 588 330 M448 370 Q520 382 592 370 M448 430 Q520 442 592 430 M452 470 Q520 482 588 470" class="still__hoop" />
+      <path d="M485 312 Q478 400 485 494 M520 312 L520 496 M555 312 Q562 400 555 494" class="still__seam" />
+      <circle cx="536" cy="404" r="4" />
+    </g>
+  </g>
+
+  <g id="part-worm" class="still__part" data-part="worm" role="button" tabindex="0" aria-label="Worm" aria-pressed="false">
+    <path class="still__hit" d="M690 335 L733 327 L771 339 L812 330 L816 401 L811 470 L762 463 L726 471 L687 466 L692 402 Z" />
+    <path class="still__hit still__hit--line" d="M850 482 L884 488" />
+    <g class="still__ink">
+      <!-- inside back wall of the flake stand, seen through the cutaway -->
+      <path class="still__inside" d="M690 335 L733 327 L771 339 L812 330 L816 401 L811 470 L762 463 L726 471 L687 466 L692 402 Z" />
+      <path class="still__seam" d="M720 330 L720 470 M780 330 L780 468" />
+      <g id="pipe-worm" class="still__coil">
+        <path d="M717 300 L717 330 Q716 342 705 348" />
+        <path class="still__back" d="M795 357 Q750 345 705 367" />
+        <path class="still__back" d="M795 376 Q750 364 705 386" />
+        <path class="still__back" d="M795 395 Q750 383 705 405" />
+        <path class="still__back" d="M795 414 Q750 402 705 424" />
+        <path class="still__back" d="M795 433 Q750 421 705 443" />
+        <path class="still__back" d="M795 452 Q750 440 705 462" />
+        <path d="M705 348 Q750 370 795 357" />
+        <path d="M705 367 Q750 389 795 376" />
+        <path d="M705 386 Q750 408 795 395" />
+        <path d="M705 405 Q750 427 795 414" />
+        <path d="M705 424 Q750 446 795 433" />
+        <path d="M705 443 Q750 465 795 452" />
+        <path d="M705 462 Q720 476 760 478 L846 482" />
+      </g>
+      <!-- spout out the side of the flake stand -->
+      <path class="still__pipe" d="M846 482 L882 488 L884 496" />
+      <path class="still__pipe-core" d="M846 482 L882 488 L884 496" />
+    </g>
+  </g>
+
+  <g id="part-flake-stand" class="still__part" data-part="flake-stand" role="button" tabindex="0" aria-label="Flake stand" aria-pressed="false">
+    <path id="hit-flake-stand" class="still__hit" fill-rule="evenodd" d="M650 280 Q634 395 650 502 L850 502 Q866 395 850 280 Z M690 335 L733 327 L771 339 L812 330 L816 401 L811 470 L762 463 L726 471 L687 466 L692 402 Z" />
+    <g class="still__ink">
+      <path class="still__fill" fill-rule="evenodd" d="M655 290 Q640 395 655 500 L845 500 Q860 395 845 290 Z M690 335 L733 327 L771 339 L812 330 L816 401 L811 470 L762 463 L726 471 L687 466 L692 402 Z" />
+      <ellipse class="still__fill" cx="750" cy="290" rx="95" ry="10" />
+      <path d="M653 318 Q750 330 847 318 M651 488 Q750 500 849 488" class="still__hoop" />
+      <path d="M648 365 L690 371 M812 371 L852 365 M648 430 L690 436 M812 436 L852 430" class="still__hoop" />
+      <path d="M680 302 Q674 320 680 334 M820 302 Q826 320 820 332 M676 470 Q671 480 676 496 M824 470 Q829 482 824 496" class="still__seam" />
+      <!-- broken stave edges around the cutaway -->
+      <path d="M690 335 L733 327 L771 339 L812 330 L816 401 L811 470 L762 463 L726 471 L687 466 L692 402 Z" />
+      <path d="M733 327 L736 318 M771 339 L774 330 M762 463 L764 474 M726 471 L724 480" />
+    </g>
+  </g>
+</svg>

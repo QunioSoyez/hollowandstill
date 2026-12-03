@@ -62,4 +62,36 @@ const history = defineCollection({
       }),
 });
 
-export const collections = { stories, history };
+// Every still part has its own card: src/content/still/<part-id>/index.md
+// The folder name must be one of PART_IDS in src/lib/still.ts (it matches the part in the drawing).
+// The Still page goes live only when all seven cards are published; drafts show in `npm run dev` only.
+const still = defineCollection({
+  loader: glob({ base: './src/content/still', pattern: '**/index.md' }),
+  schema: z
+    .object({
+      title: z.string(),
+      // another name for the part, shown under the title (e.g. "doubler")
+      aka: z.string().optional(),
+      // vapor / tab order (1 = furnace)
+      order: z.number(),
+      sources: z
+        .array(
+          z.object({
+            title: z.string(),
+            publisher: z.string().optional(),
+            url: z.string().regex(/^https?:\/\/[^\s]+$/, 'must start with http:// or https://'),
+            accessed: z.coerce.date(),
+          }),
+        )
+        .default([]),
+      draft: z.boolean().default(false),
+    })
+    .superRefine((card, ctx) => {
+      // a published card must list at least one source
+      if (!card.draft && card.sources.length === 0) {
+        ctx.addIssue({ code: 'custom', path: ['sources'], message: 'a published card needs at least one source' });
+      }
+    }),
+});
+
+export const collections = { stories, history, still };

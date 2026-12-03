@@ -1,0 +1,65 @@
+---
+// The Still page body: drawing + (Task 3) cards and sources.
+import StillDrawing from './StillDrawing.astro';
+import type { Part } from '../lib/still';
+
+interface Props {
+  parts: Part[];
+}
+const { parts } = Astro.props;
+---
+<section class="still">
+  <h1>The Still</h1>
+  <p class="still__intro">Tap a part of the still to see what it did.</p>
+  <div class="still__layout" data-parts={parts.length}>
+    <div class="still__art">
+      <StillDrawing />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* Drawing styles are global because the SVG lives in its own component. */
+  .still__svg { display: block; width: 100%; height: auto; }
+  .still__svg path, .still__svg ellipse, .still__svg circle {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .still__svg .still__fill { fill: var(--paper); }
+  .still__svg .still__dark { fill: var(--ink); }
+  .still__svg .still__flame { stroke: var(--paper); stroke-width: 2.5; }
+  .still__svg .still__rivets { stroke-width: 5; }
+  .still__svg .still__seam { stroke-width: 1.5; }
+  .still__svg .still__back { stroke: var(--ink-soft); stroke-width: 2; }
+  .still__svg .still__inside { fill: #f3efe4; stroke: none; }
+  .still__svg .still__pipe { stroke-width: 12; }
+  .still__svg .still__pipe-core { stroke: var(--paper); stroke-width: 6; }
+  .still__svg .still__ground path { stroke-width: 2; }
+
+  /* invisible tap targets */
+  .still__svg .still__hit { fill: transparent; stroke: none; }
+  .still__svg .still__hit--line { fill: none; stroke: transparent; stroke-width: 28; }
+  .still__part { cursor: pointer; outline: none; }
+
+  /* hover (mouse only), selected (gold), keyboard focus (ink dashes) */
+  @media (hover: hover) {
+    /* pipes are open paths: tint only their stroke, never fill them (fill would paint the inside of the bend) */
+    .still__part:hover .still__fill,
+    .still__part:hover .still__inside { fill: #f8f3e2; }
+    .still__part:hover .still__pipe-core { stroke: #f1e7c4; }
+  }
+  .still__part[aria-pressed='true'] .still__fill,
+  .still__part[aria-pressed='true'] .still__inside { fill: #ece0b6; }
+  .still__part[aria-pressed='true'] .still__pipe-core { stroke: #d9c27a; }
+  .still__part:focus-visible .still__hit:not(.still__hit--line) { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 8 6; }
+  .still__part:focus-visible .still__hit--line { stroke: rgba(64, 64, 62, 0.18); }
+</style>
+
+<style>
+  .still { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  .still h1 { text-align: center; font-size: clamp(2rem, 6vw, 2.75rem); margin: 0.5rem 0 0.25rem; }
+  .still__intro { text-align: center; color: var(--ink-soft); margin: 0 0 1.5rem; }
+</style>

@@ -1,7 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import ComingSoon from '../components/ComingSoon.astro';
+import Still from '../components/Still.astro';
+import { getParts, stillIsLive } from '../lib/still';
+
+// getParts() also checks every card folder matches a part, so a typo fails every build.
+const parts = await getParts();
+// Live site shows Coming soon until all seven cards are published; `npm run dev` always shows the still.
+const showStill = (await stillIsLive()) || import.meta.env.DEV;
 ---
 <Base title="The Still">
-  <ComingSoon heading="The Still" blurb="The still is being built, one piece at a time. Check back soon." />
+  {showStill ? (
+    <Still parts={parts} />
+  ) : (
+    <ComingSoon heading="The Still" blurb="The still is being built, one piece at a time. Check back soon." />
+  )}
 </Base>

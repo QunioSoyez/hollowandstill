@@ -293,3 +293,55 @@ test('history: previous/next do not wrap', () => {
     assert.ok(html.includes('href="/history/"'), `${era.slug}: no link back to all history`);
   });
 });
+
+// ---- Round 4: The Still ----
+
+const STILL_SRC = new URL('../src/content/still/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+
+/** The seven still parts, in vapor (and tab) order. Must match src/lib/still.ts. */
+const STILL_PARTS = ['furnace', 'pot', 'cap', 'cap-arm', 'thump-keg', 'worm', 'flake-stand'];
+
+/** Every card folder in src/content/still, read straight from its frontmatter. */
+function stillSources() {
+  if (!existsSync(STILL_SRC)) return [];
+  return readdirSync(STILL_SRC)
+    .filter((id) => existsSync(join(STILL_SRC, id, 'index.md')))
+    .map((id) => {
+      const fm = readFileSync(join(STILL_SRC, id, 'index.md'), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+      const field = (k) => fm.match(new RegExp(`^${k}:\\s*(.+)$`, 'm'))?.[1].trim().replace(/^["']|["']$/g, '');
+      return { id, title: field('title'), draft: field('draft') === 'true' };
+    });
+}
+
+/** The page goes live only when all seven cards are published. */
+const STILL_LIVE = STILL_PARTS.every((id) => stillSources().some((c) => c.id === id && !c.draft));
+
+test('still: one card folder per part, no extras', () => {
+  assert.deepEqual(stillSources().map((c) => c.id).sort(), [...STILL_PARTS].sort());
+});
+
+test('still: coming soon until all seven cards are published', () => {
+  if (STILL_LIVE) return;
+  const html = page('/still/');
+  assert.ok(html.includes('being built'), 'not the coming-soon page');
+  assert.ok(!html.includes('still__cards'), 'card list leaked into the live build');
+});
+
+const DRAWING_FILE = new URL('../src/components/StillDrawing.astro', import.meta.url);
+const drawing = () => readFileSync(DRAWING_FILE, 'utf8');
+
+test('still: drawing has the seven parts in vapor order, each a focusable button', () => {
+  const groups = [...drawing().matchAll(/<g\b[^>]*\bid="part-([a-z-]+)"[^>]*>/g)];
+  assert.deepEqual(groups.map((m) => m[1]), STILL_PARTS);
+  for (const [tag] of groups) {
+    assert.match(tag, /role="button"/, tag);
+    assert.match(tag, /tabindex="0"/, tag);
+    assert.match(tag, /aria-label="[^"]+"/, tag);
+  }
+});
+
+test('still: pipes are separate paths and the worm shows through the flake stand', () => {
+  const svg = drawing();
+  for (const id of ['pipe-cap-arm', 'pipe-keg-to-stand', 'pipe-worm']) assert.ok(svg.includes(`id="${id}"`), id);
+  assert.match(svg, /<path\b(?=[^>]*\bid="hit-flake-stand")(?=[^>]*fill-rule="evenodd")[^>]*>/, 'flake stand hit shape needs a hole (evenodd) over the cutaway');
+});
