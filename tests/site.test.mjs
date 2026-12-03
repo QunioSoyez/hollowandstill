@@ -370,3 +370,32 @@ test('still: a short explainer paragraph comes before the drawing', () => {
   assert.ok(lead >= 0, 'no explainer paragraph');
   assert.ok(lead < html.indexOf('class="still__svg'), 'explainer must come before the drawing');
 });
+
+// ---- Round 4 final review fixes ----
+
+const stillCss = () => readFileSync(new URL('../src/components/Still.astro', import.meta.url), 'utf8');
+
+test('still: worm and pipes get a visible keyboard focus (not hidden under the flake stand)', () => {
+  const css = stillCss();
+  assert.match(css, /\.still__part:focus-visible \.still__coil path\s*\{[^}]*stroke-dasharray/, 'worm coil needs its own focus cue');
+  assert.match(css, /\.still__part:focus-visible \.still__pipe-core\s*\{[^}]*stroke:\s*var\(--ink\)/, 'pipes need an ink focus cue');
+  assert.ok(!/0\.18\)/.test(css), 'faint 18% focus halo removed');
+});
+
+test('still: pipe tap targets are wider on phones and do not steal the cap corner', () => {
+  const css = stillCss();
+  assert.match(css, /@media \(max-width: 760px\)\s*\{\s*\.still__svg \.still__hit--line\s*\{\s*stroke-width:\s*(\d+)/, 'no phone rule');
+  assert.ok(Number(css.match(/@media \(max-width: 760px\)\s*\{\s*\.still__svg \.still__hit--line\s*\{\s*stroke-width:\s*(\d+)/)[1]) >= 60);
+  assert.match(css, /\.still__hit--line\s*\{[^}]*stroke-linecap:\s*butt/, 'round caps on pipe hit lines overlap the cap');
+});
+
+test('still: cards are hidden before first paint when JS is on, and the tap hint only shows with JS', () => {
+  if (!STILL_LIVE) return;
+  const html = page('/still/');
+  const sectionOpen = html.search(/<section class="still/);
+  const inline = html.slice(sectionOpen, html.indexOf('<ol class="still__cards')).match(/<script\b[^>]*>[^<]*still--js[^<]*<\/script>/);
+  assert.ok(inline, 'inline script marking still--js must run before the card list is parsed');
+  const css = allCss();
+  assert.match(css, /\.still--js[^{,]*\.still__card[^{,]*:not\(\.is-current\)\s*\{\s*display:\s*none/, 'cards not hidden by CSS under still--js');
+  assert.match(css, /\.still__intro[^{]*\{[^}]*display:\s*none/, 'intro not hidden without JS');
+});

@@ -22,6 +22,7 @@ const sources = [...new Map(parts.flatMap((p) => p.data.sources).map((s) => [s.u
 const accessed = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
 <section class="still" data-still>
+  <script is:inline>document.currentScript.parentElement.classList.add('still--js');</script>
   <h1>The Still</h1>
   <p class="still__lead">
     A still is the homemade rig that turned a fermented mash of corn, sugar and water into whiskey. In the hollows
@@ -76,7 +77,10 @@ const accessed = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', m
     const show = (id: string | null) => {
       current = id;
       for (const p of parts) p.setAttribute('aria-pressed', String(p.dataset.part === id));
-      for (const c of cards) c.hidden = c.dataset.part !== id;
+      for (const c of cards) {
+        c.hidden = c.dataset.part !== id;
+        c.classList.toggle('is-current', c.dataset.part === id);
+      }
       if (intro) intro.hidden = id !== null;
       const card = cards.find((c) => c.dataset.part === id);
       if (card && narrow.matches) card.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
@@ -95,7 +99,6 @@ const accessed = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', m
       if (e.key === 'Escape' && current) show(null);
     });
 
-    root.classList.add('still--js');
     show(null);
   }
 </script>
@@ -123,7 +126,11 @@ const accessed = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', m
 
   /* invisible tap targets */
   .still__svg .still__hit { fill: transparent; stroke: none; }
-  .still__svg .still__hit--line { fill: none; stroke: transparent; stroke-width: 40; }
+  .still__svg .still__hit--line { fill: none; stroke: transparent; stroke-width: 40; stroke-linecap: butt; }
+  /* phones: thicker invisible band so the thin pipes are easy to tap */
+  @media (max-width: 760px) {
+    .still__svg .still__hit--line { stroke-width: 72; }
+  }
   .still__part { cursor: pointer; outline: none; }
 
   /* hover (mouse only), selected (gold), keyboard focus (ink dashes) */
@@ -137,7 +144,10 @@ const accessed = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', m
   .still__part[aria-pressed='true'] .still__inside { fill: #ece0b6; }
   .still__part[aria-pressed='true'] .still__pipe-core { stroke: #d9c27a; }
   .still__part:focus-visible .still__hit:not(.still__hit--line) { stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 8 6; }
-  .still__part:focus-visible .still__hit--line { stroke: rgba(64, 64, 62, 0.18); }
+  /* pipes and the worm sit under other parts' lines, so they get their own focus cue: dashed ink */
+  .still__part:focus-visible .still__pipe-core { stroke: var(--ink); stroke-dasharray: 6 6; }
+  .still__part:focus-visible .still__coil path { stroke-dasharray: 6 5; }
+  .still__part:focus-visible .still__inside { fill: #e6e0cc; }
 </style>
 
 <style>
@@ -165,12 +175,16 @@ const accessed = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', m
     padding: 1.25rem 1.4rem;
     scroll-margin: 1rem;
   }
-  .still__intro { margin: 0; color: var(--ink-soft); font-style: italic; }
-  .still__intro[hidden] { display: none; }
+  /* the tap hint only makes sense once the script is running */
+  .still__intro { display: none; margin: 0; color: var(--ink-soft); font-style: italic; }
+  .still--js .still__intro { display: block; }
+  .still--js .still__intro[hidden] { display: none; }
   .still__cards { list-style: none; margin: 0; padding: 0; }
   .still__card { scroll-margin: 1rem; }
   .still__card + .still__card { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e6e2d6; }
   .still__card[hidden] { display: none; }
+  /* with JS on, hide every card until one is picked (set before first paint by the inline script) */
+  .still--js .still__card:not(.is-current) { display: none; }
   .still--js .still__card { margin-top: 0; padding-top: 0; border-top: 0; }
   .still__card h2 { font-size: 1.5rem; margin: 0 0 0.25rem; }
   .still__aka { margin: 0 0 0.6rem; font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
