@@ -324,7 +324,7 @@ test('still: coming soon until all seven cards are published', () => {
   if (STILL_LIVE) return;
   const html = page('/still/');
   assert.ok(html.includes('being built'), 'not the coming-soon page');
-  assert.ok(!html.includes('still__cards'), 'card list leaked into the live build');
+  assert.ok(!/<ol class="still__cards/.test(html), 'card list leaked into the live build');
 });
 
 const DRAWING_FILE = new URL('../src/components/StillDrawing.astro', import.meta.url);
@@ -344,4 +344,21 @@ test('still: pipes are separate paths and the worm shows through the flake stand
   const svg = drawing();
   for (const id of ['pipe-cap-arm', 'pipe-keg-to-stand', 'pipe-worm']) assert.ok(svg.includes(`id="${id}"`), id);
   assert.match(svg, /<path\b(?=[^>]*\bid="hit-flake-stand")(?=[^>]*fill-rule="evenodd")[^>]*>/, 'flake stand hit shape needs a hole (evenodd) over the cutaway');
+});
+
+test('still: live page has the drawing, a card per part and sources', () => {
+  if (!STILL_LIVE) return;
+  const html = page('/still/');
+  assert.ok(!html.includes('being built'), 'still showing coming soon');
+  const cards = [...html.matchAll(/<li class="still__card[^"]*" id="card-([a-z-]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(cards, STILL_PARTS, 'cards in vapor order, readable without JS');
+  for (const id of STILL_PARTS) assert.ok(html.includes(`id="part-${id}"`), `no drawing part ${id}`);
+  const sources = html.match(/<h2 id="sources"[^>]*>Sources<\/h2>([\s\S]*?)<\/ol>/);
+  assert.ok(sources, 'no Sources list');
+  assert.match(sources[1], /<a href="https?:/);
+});
+
+test('still: no draft tag on the live page', () => {
+  if (!STILL_LIVE) return;
+  assert.ok(!/class="draft-tag/.test(page('/still/')), 'draft tag on the live page');
 });

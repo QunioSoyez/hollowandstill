@@ -1,22 +1,97 @@
 ---
-// The Still page body: drawing + (Task 3) cards and sources.
+// The Still page body: the drawing, one card per part, and the merged Sources list.
+// Without JavaScript every card shows as a plain list; the script switches to one card at a time.
+import { render } from 'astro:content';
 import StillDrawing from './StillDrawing.astro';
-import type { Part } from '../lib/still';
+import { partId, type Part } from '../lib/still';
 
 interface Props {
   parts: Part[];
 }
 const { parts } = Astro.props;
+
+const cards = await Promise.all(
+  parts.map(async (part) => ({ id: partId(part), data: part.data, Content: (await render(part)).Content })),
+);
+
+// every card's sources in one list, no repeats (same URL), sorted by title
+const sources = [...new Map(parts.flatMap((p) => p.data.sources).map((s) => [s.url, s])).values()].sort((a, b) =>
+  a.title.localeCompare(b.title),
+);
+
+const accessed = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 ---
-<section class="still">
+<section class="still" data-still>
   <h1>The Still</h1>
-  <p class="still__intro">Tap a part of the still to see what it did.</p>
-  <div class="still__layout" data-parts={parts.length}>
+  <div class="still__layout">
     <div class="still__art">
       <StillDrawing />
     </div>
+    <div class="still__panel">
+      <p class="still__intro">Tap a part of the still to see what it did.</p>
+      <ol class="still__cards" aria-live="polite">
+        {cards.map(({ id, data, Content }) => (
+          <li class="still__card" id={`card-${id}`} data-part={id}>
+            {data.draft && <span class="draft-tag">Draft</span>}
+            <h2>{data.title}</h2>
+            {data.aka && <p class="still__aka">Also called the {data.aka}</p>}
+            <Content />
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
+  {sources.length > 0 && (
+    <div class="still__sources-wrap">
+      <h2 id="sources">Sources</h2>
+      <ol class="still__sources">
+        {sources.map((s) => (
+          <li>
+            <a href={s.url}>{s.title}</a>{s.publisher && <>. {s.publisher}</>}. Accessed {accessed(s.accessed)}.
+          </li>
+        ))}
+      </ol>
+    </div>
+  )}
 </section>
+
+<script>
+  // One card at a time: click/Enter/Space picks a part, the same part again or Esc goes back to the intro.
+  const root = document.querySelector<HTMLElement>('[data-still]');
+  if (root) {
+    const parts = [...root.querySelectorAll<SVGGElement>('.still__part')];
+    const cards = [...root.querySelectorAll<HTMLElement>('.still__card')];
+    const intro = root.querySelector<HTMLElement>('.still__intro');
+    const narrow = window.matchMedia('(max-width: 760px)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let current: string | null = null;
+
+    const show = (id: string | null) => {
+      current = id;
+      for (const p of parts) p.setAttribute('aria-pressed', String(p.dataset.part === id));
+      for (const c of cards) c.hidden = c.dataset.part !== id;
+      if (intro) intro.hidden = id !== null;
+      const card = cards.find((c) => c.dataset.part === id);
+      if (card && narrow.matches) card.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+    };
+    const toggle = (id: string | undefined) => show(id && id !== current ? id : null);
+
+    for (const p of parts) {
+      p.addEventListener('click', () => toggle(p.dataset.part));
+      p.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault(); // Space would scroll the page
+        if (!e.repeat) toggle(p.dataset.part);
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && current) show(null);
+    });
+
+    root.classList.add('still--js');
+    show(null);
+  }
+</script>
 
 <style is:global>
   /* Drawing styles are global because the SVG lives in its own component. */
@@ -41,7 +116,7 @@ const { parts } = Astro.props;
 
   /* invisible tap targets */
   .still__svg .still__hit { fill: transparent; stroke: none; }
-  .still__svg .still__hit--line { fill: none; stroke: transparent; stroke-width: 28; }
+  .still__svg .still__hit--line { fill: none; stroke: transparent; stroke-width: 40; }
   .still__part { cursor: pointer; outline: none; }
 
   /* hover (mouse only), selected (gold), keyboard focus (ink dashes) */
@@ -59,7 +134,53 @@ const { parts } = Astro.props;
 </style>
 
 <style>
-  .still { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
-  .still h1 { text-align: center; font-size: clamp(2rem, 6vw, 2.75rem); margin: 0.5rem 0 0.25rem; }
-  .still__intro { text-align: center; color: var(--ink-soft); margin: 0 0 1.5rem; }
+  .still { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  .still h1 { text-align: center; font-size: clamp(2rem, 6vw, 2.75rem); margin: 0.5rem 0 1.25rem; }
+
+  .still__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  /* phones: drawing on top (a little wider than the text column), card below */
+  @media (max-width: 760px) {
+    .still__layout { grid-template-columns: 1fr; gap: 1rem; }
+    .still__art { margin-inline: -0.75rem; }
+  }
+
+  /* card column: same framed card as /stories/ */
+  .still__panel {
+    border: 2px solid var(--ink);
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--gold);
+    padding: 1.25rem 1.4rem;
+    scroll-margin: 1rem;
+  }
+  .still__intro { margin: 0; color: var(--ink-soft); font-style: italic; }
+  .still__intro[hidden] { display: none; }
+  .still__cards { list-style: none; margin: 0; padding: 0; }
+  .still__card { scroll-margin: 1rem; }
+  .still__card + .still__card { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e6e2d6; }
+  .still__card[hidden] { display: none; }
+  .still--js .still__card { margin-top: 0; padding-top: 0; border-top: 0; }
+  .still__card h2 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+  .still__aka { margin: 0 0 0.6rem; font-size: 0.9rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); }
+  .still__card :global(p) { margin: 0 0 0.75rem; }
+  .still__card :global(p:last-child) { margin-bottom: 0; }
+
+  .still__sources-wrap { max-width: var(--measure); margin: 3rem auto 0; }
+  .still__sources-wrap h2 { font-size: 1.4rem; }
+  .still__sources { font-size: 0.95rem; padding-left: 1.5rem; }
+  .still__sources li { margin: 0 0 0.5rem; }
+
+  .draft-tag {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    padding: 0.1rem 0.5rem;
+    border: 1px dashed var(--ink);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
 </style>
