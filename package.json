@@ -11,6 +11,7 @@
     "test": "astro build && node --test tests/"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource/lora": "^5.0.0",
     "@fontsource/rye": "^5.0.0",
     "astro": "^7.4.13"
