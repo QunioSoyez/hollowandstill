@@ -1,7 +1,54 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import ComingSoon from '../../components/ComingSoon.astro';
+import { getStories, storySlug } from '../../lib/stories';
+
+const stories = await getStories();
 ---
-<Base title="Stories">
-  <ComingSoon heading="Stories" blurb="Tales from the hollers are on their way. Check back soon." />
+<Base title="Stories" description="Moonshine tales from the hollers of Wilkes County, NC.">
+  <section class="stories">
+    <h1>Stories</h1>
+    <p class="stories__intro">Tales from the hollers of Wilkes County.</p>
+    <ul class="stories__list">
+      {stories.map((story) => (
+        <li class="card">
+          <a class="card__link" href={`/stories/${storySlug(story)}/`}>
+            <Image
+              src={story.data.cover}
+              alt={story.data.coverAlt}
+              widths={[480, 720, 960]}
+              sizes="(max-width: 700px) 100vw, 480px"
+              class="card__img"
+            />
+            <span class="card__body">
+              <span class="card__title">{story.data.title}</span>
+              <span class="card__subtitle">{story.data.subtitle}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Base>
+
+<style>
+  .stories { max-width: 64rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
+  .stories h1 { text-align: center; font-size: clamp(2rem, 6vw, 2.75rem); margin: 0.5rem 0 0.25rem; }
+  .stories__intro { text-align: center; color: var(--ink-soft); margin: 0 0 2rem; }
+  .stories__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.75rem;
+  }
+  .card { border: 2px solid var(--ink); border-radius: 2px; box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--gold); }
+  .card__link { display: flex; flex-direction: column; height: 100%; padding: 0.6rem; text-decoration: none; color: var(--ink); }
+  .card__img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-bottom: 1px solid #e6e2d6; }
+  .card__body { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 0.5rem 0.6rem; }
+  .card__title { font-family: var(--font-sign); font-size: 1.4rem; letter-spacing: 0.04em; line-height: 1.2; }
+  .card__subtitle { font-style: italic; color: var(--ink-soft); font-size: 1rem; }
+  .card__link:hover .card__title { color: var(--gold-dark); }
+  .card__link:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+</style>

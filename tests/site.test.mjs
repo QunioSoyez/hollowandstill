@@ -144,3 +144,48 @@ test('inner header logo is sharp on phones and loads eagerly', () => {
   assert.match(img, /srcset="[^"]*2x/, 'no 2x density');
   assert.ok(!/loading="lazy"/.test(img), 'header logo is lazy-loaded');
 });
+
+// ---- Round 2: stories ----
+
+const STORIES = ['the-midnight-coon-hunt', 'the-last-run-of-shine'];
+
+test('stories page lists every story as a card, in order', () => {
+  const html = page('/stories/');
+  assert.ok(!html.includes('coming soon'), 'stories page still says coming soon');
+  const at = STORIES.map((s) => html.indexOf(`href="/stories/${s}/"`));
+  at.forEach((i, n) => assert.ok(i >= 0, `missing card for ${STORIES[n]}`));
+  assert.deepEqual([...at].sort((a, b) => a - b), at, 'cards out of order');
+});
+
+test('story cards have images with alt text', () => {
+  const list = page('/stories/').match(/<ul class="stories__list[\s\S]*?<\/ul>/)[0];
+  const imgs = list.match(/<img[^>]*>/g) ?? [];
+  assert.equal(imgs.length, STORIES.length, 'one image per card');
+  for (const img of imgs) assert.match(img, /alt="[^"]{10,}"/, 'card image needs alt text');
+});
+
+test('each story page has its title, subtitle and scene art', () => {
+  for (const slug of STORIES) {
+    const html = page(`/stories/${slug}/`);
+    const main = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
+    assert.match(main, /<h1[^>]*>[^<]+<\/h1>/, `${slug}: no h1`);
+    assert.ok(main.includes('story__subtitle'), `${slug}: no subtitle`);
+    const imgs = main.match(/<img[^>]*>/g) ?? [];
+    assert.ok(imgs.length >= 1, `${slug}: no scene images`);
+    for (const img of imgs) assert.match(img, /alt="[^"]{10,}"/, `${slug}: scene image needs alt text`);
+    assert.ok(main.includes('href="/stories/"'), `${slug}: no link back to all stories`);
+  }
+});
+
+test('the deputy\'s letter is set apart as a quote', () => {
+  assert.match(page('/stories/the-last-run-of-shine/'), /<blockquote>[\s\S]*Deputy R\.J\. Parsons[\s\S]*<\/blockquote>/);
+});
+
+test('coon hunt keeps its section headings', () => {
+  assert.ok(page('/stories/the-midnight-coon-hunt/').includes('<h2 id="the-hunt-begins">The Hunt Begins</h2>'));
+});
+
+test('scene art ships optimized (no multi-MB originals)', () => {
+  const big = walk().filter((f) => /\.(png|jpe?g|webp|avif)$/i.test(f) && statSync(join(DIST, f)).size > 400000);
+  assert.deepEqual(big, [], 'images over 400 KB in dist');
+});

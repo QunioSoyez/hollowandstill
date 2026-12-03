@@ -1,0 +1,61 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import CrateButton from '../../components/CrateButton.astro';
+import { getStories, storySlug, type Story } from '../../lib/stories';
+
+export async function getStaticPaths() {
+  const stories = await getStories();
+  return stories.map((story, i) => ({
+    params: { slug: storySlug(story) },
+    // the next story in Stories-page order, wrapping back to the first
+    props: { story, next: stories.length > 1 ? stories[(i + 1) % stories.length] : undefined },
+  }));
+}
+
+interface Props {
+  story: Story;
+  next?: Story;
+}
+const { story, next } = Astro.props;
+const { title, subtitle } = story.data;
+const { Content } = await render(story);
+---
+<Base title={title} description={subtitle}>
+  <article class="prose story">
+    <header class="story__header">
+      <h1>{title}</h1>
+      <p class="story__subtitle">{subtitle}</p>
+    </header>
+    <Content />
+  </article>
+  <nav class="story__nav" aria-label="More stories">
+    {next && (
+      <p class="story__next">Next: <a href={`/stories/${storySlug(next)}/`}>{next.data.title}</a></p>
+    )}
+    <CrateButton href="/stories/" label="All stories" size="sm" />
+  </nav>
+</Base>
+
+<style>
+  .story__header { text-align: center; margin: 1rem 0 2rem; }
+  .story__header h1 { font-size: clamp(2rem, 6vw, 2.75rem); margin: 0 0 0.5rem; }
+  .story__subtitle { margin: 0; font-style: italic; color: var(--ink-soft); }
+  .story :global(h2) { font-size: 1.5rem; margin: 2.5rem 0 1rem; }
+  .story :global(img) { display: block; width: 100%; height: auto; margin: 1rem 0; }
+  .story :global(blockquote) {
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid var(--gold);
+    background: #faf8f2;
+    font-style: italic;
+  }
+  .story :global(blockquote p) { margin: 0.5rem 0; }
+  .story__nav {
+    max-width: var(--measure);
+    margin: 0 auto;
+    padding: 0 1.25rem 3rem;
+    text-align: center;
+  }
+  .story__next { margin: 0 0 1.25rem; }
+</style>
