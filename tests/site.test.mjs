@@ -56,7 +56,7 @@ test('no requests to Google Fonts', () => {
 
 test('home links to all four sections in order', () => {
   const html = page('/');
-  const at = ['/stories/', '/history/', '/still/', '/store/'].map((h) => html.indexOf(`href="${h}"`));
+  const at = ['/stories/', '/history/', '/still/', 'https://shop.hollowandstill.store/'].map((h) => html.indexOf(`href="${h}"`));
   at.forEach((i, n) => assert.ok(i >= 0, `missing link #${n + 1}`));
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'links out of order');
 });
@@ -100,11 +100,23 @@ test('every home link lands on a real page', () => {
   const nav = page('/').match(/<nav[^>]*aria-label="Main"[^>]*>([\s\S]*?)<\/nav>/)[1];
   const hrefs = [...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(hrefs.length, 4, 'expected four menu links');
-  for (const href of hrefs) assert.doesNotThrow(() => page(href), `missing page ${href}`);
+  // internal links must have a built page; the Store button goes to the shop subdomain
+  for (const href of hrefs.filter((h) => h.startsWith('/'))) assert.doesNotThrow(() => page(href), `missing page ${href}`);
+  assert.ok(hrefs.includes('https://shop.hollowandstill.store/'), 'Store button should link to the shop');
 });
 
-test('store says coming soon', () => {
-  assert.ok(page('/store/').includes('The store is coming soon.'));
+test('/store/ forwards to the shop subdomain', () => {
+  const html = page('/store/');
+  assert.ok(html.includes('url=https://shop.hollowandstill.store/'), 'meta refresh to the shop');
+  assert.ok(html.includes('href="https://shop.hollowandstill.store/"'), 'plain link to the shop');
+  assert.ok(html.includes('noindex'));
+});
+
+test('help links the store policies', () => {
+  const html = page('/help/');
+  for (const p of ['shipping', 'returns', 'privacy']) {
+    assert.ok(html.includes(`https://shop.hollowandstill.store/policies/${p}`), p);
+  }
 });
 
 test('404 page exists', () => {

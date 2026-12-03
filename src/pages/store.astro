@@ -1,7 +1,21 @@
 ---
-import Base from '../layouts/Base.astro';
-import ComingSoon from '../components/ComingSoon.astro';
+// /store/: the store moved to its own site. Old links and bookmarks land here
+// and are sent on to shop.hollowandstill.store (instant meta refresh, plus a
+// plain link in case refresh is blocked). Not indexed; canonical is the shop.
+import { STORE_URL } from '../consts';
 ---
-<Base title="Store">
-  <ComingSoon heading="Store" blurb="The store is coming soon." />
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Store | Hollow & Still</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={STORE_URL} />
+    <meta http-equiv="refresh" content={`0; url=${STORE_URL}`} />
+    <link rel="icon" href="/favicon.ico" />
+  </head>
+  <body style="font-family: Georgia, serif; text-align: center; padding: 3rem 1rem; color: #40403e;">
+    <p>The Hollow &amp; Still store has moved to <a href={STORE_URL}>shop.hollowandstill.store</a>.</p>
+  </body>
+</html>

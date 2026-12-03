@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { CONTACT_EMAIL } from '../consts';
+import { CONTACT_EMAIL, STORE_URL } from '../consts';
 ---
 <Base title="Help" description="Contact, store questions and image credits.">
   <article class="prose">
@@ -10,7 +10,21 @@ import { CONTACT_EMAIL } from '../consts';
     <p>Questions or comments? Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
 
     <h2>Store</h2>
-    <p>Shipping and returns details will be posted here when the store opens.</p>
+    <p>
+      The <a href={STORE_URL}>Hollow &amp; Still store</a> ships to the United States only. Every item is
+      printed when you order it, and most orders arrive within 5–12 business days.
+    </p>
+    <p>
+      Because items are made to order, we can't take returns for a change of mind or the wrong size.
+      If something arrives damaged, defective, misprinted or different from what you ordered, email us
+      within 14 days of delivery with your order number and a photo, and we'll send a free replacement.
+    </p>
+    <p>
+      Full details:
+      <a href={`${STORE_URL}policies/shipping`}>Shipping</a> ·
+      <a href={`${STORE_URL}policies/returns`}>Returns &amp; Refunds</a> ·
+      <a href={`${STORE_URL}policies/privacy`}>Privacy</a>
+    </p>
 
     <h2>Image credits</h2>
     <p>Credits for historical images are listed with each image.</p>
