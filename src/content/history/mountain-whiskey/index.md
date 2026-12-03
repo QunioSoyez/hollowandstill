@@ -3,7 +3,9 @@ title: "Corn, Copper & Kin"
 years: "1770s–1860s"
 order: 1
 summary: "Settlers carried whiskey-making into the Wilkes hills, where a jug of corn liquor was worth more than a wagon of corn."
-# cover, coverAlt and coverCredit get added once the images are downloaded
+cover: ./collet-1770-yadkin.jpg
+coverAlt: "Detail of a 1770 engraved map of North Carolina's northwest backcountry, showing the Yadkin River winding below the Brushy Mountains and the Blue Ridge"
+coverCredit: "A Compleat Map of North-Carolina from an Actual Survey (detail). John Collet, engraved by J. Bayly, London, 1770. Library of Congress Geography and Map Division. Public domain."
 sources:
   - title: "Wilkes County"
     publisher: "NCpedia"
@@ -33,7 +35,11 @@ sources:
     publisher: "UNC Hussman School of Journalism and Media"
     url: https://cpjw.unc.edu/2019/
     accessed: 2026-12-02
-draft: true
+  - title: "A compleat map of North-Carolina from an actual survey (John Collet, 1770)"
+    publisher: "Library of Congress Geography and Map Division"
+    url: https://www.loc.gov/item/83693769/
+    accessed: 2026-12-02
+draft: false
 ---
 
 Long before anyone called Wilkes County the moonshine capital of anywhere, whiskey was simply something a mountain farm made, the same as butter, lard or a good ax handle.
