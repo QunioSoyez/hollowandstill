@@ -11,13 +11,13 @@
     "test": "astro build && node --test tests/"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.7",
-    "@fontsource/lora": "^5.0.0",
-    "@fontsource/rye": "^5.0.0",
-    "astro": "^7.4.13"
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/lora": "^5.3.1",
+    "@fontsource/rye": "^5.3.1",
+    "astro": "^7.5.1"
   },
   "devDependencies": {
-    "wrangler": "^4.166.0"
+    "wrangler": "^4.173.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
